@@ -9,7 +9,7 @@
   <meta property="og:title" content="마감할 때마다 재고와 현금, 다시 세고 계신가요?">
   <meta property="og:description" content="야간매장 점주·운영자를 위한 2분 설문">
   <link rel="icon" href="logo.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=8">
+  <link rel="stylesheet" href="styles.css?v=9">
 </head>
 <body>
   <header class="top">
@@ -21,6 +21,12 @@
   </header>
 
   <main>
+    <section class="hero" id="closed" hidden>
+      <p class="eyebrow">✦ 설문 마감</p>
+      <h1>설문이 마감되었습니다</h1>
+      <p class="lead">참여해 주셔서 감사합니다. 지금은 응답을 받지 않습니다.</p>
+    </section>
+
     <div id="landing">
       <section class="hero">
         <p class="eyebrow">✦ 영업이 끝난 뒤의 시간</p>
@@ -189,7 +195,7 @@
   </main>
 
   <footer>
-    <button type="button" class="cta results-toggle" id="results-toggle" aria-haspopup="dialog">설문 조사 결과(테스트용도)</button>
+    <button type="button" class="cta results-toggle" id="results-toggle" aria-haspopup="dialog" hidden>설문 조사 결과(테스트용도)</button>
   </footer>
 
   <!-- closedby="none": 배경 클릭이나 Esc 로 닫히지 않고 닫기 버튼으로만 닫는다. -->
@@ -207,7 +213,7 @@
     <button type="button" class="cta" data-cta="sticky">2분 설문 참여하기</button>
   </div>
 
-  <script src="config.js?v=8"></script>
-  <script src="app.js?v=8"></script>
+  <script src="config.js?v=9"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>

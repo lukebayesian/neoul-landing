@@ -41,10 +41,36 @@
         keepalive: true,
       });
       const result = await response.json();
+      if (result.closed) throw Object.assign(new Error('closed'), { closed: true });
       if (!result.ok) throw new Error('rejected');
     } finally {
       window.clearTimeout(timer);
     }
+  }
+
+  // 응답을 받는 중인지 서버에 묻는다. 모르면 null(결과 버튼은 숨기고, 설문은 그대로 둔다).
+  async function surveyIsOpen() {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 8000);
+    try {
+      const response = await window.fetch(`${endpoint}?mode=status`, { signal: controller.signal });
+      const result = await response.json();
+      // open 이 true/false 로 오지 않으면(예전 서버 코드 등) 모르는 것으로 본다.
+      return result.ok && typeof result.open === 'boolean' ? result.open : null;
+    } catch {
+      return null;
+    } finally {
+      window.clearTimeout(timer);
+    }
+  }
+
+  // 마감: 설문과 결과 버튼을 숨기고 안내만 보여 준다.
+  function showClosed() {
+    $('#landing').hidden = true;
+    $('#survey').hidden = true;
+    $('#sticky').hidden = true;
+    $('#results-toggle').hidden = true;
+    $('#closed').hidden = false;
   }
 
   function track(event) {
@@ -167,7 +193,11 @@
     try {
       await post({ type: 'response', answers: collect() });
       finish('답변해 주셔서 감사합니다', '사장님의 마감 이야기를 잘 받았습니다. 연락처를 남기셨다면 인터뷰 일정을 안내드리겠습니다.');
-    } catch {
+    } catch (error) {
+      if (error.closed) {
+        showClosed();
+        return;
+      }
       $('#form-error').textContent = '전송을 확인하지 못했습니다. 연결 상태를 확인하고 다시 눌러 주세요.';
       button.disabled = false;
       button.textContent = '설문 제출하기';
@@ -339,6 +369,11 @@
     try {
       const response = await window.fetch(endpoint, { signal: controller.signal });
       const result = await response.json();
+      if (result.closed) {
+        await loading.finish();
+        if (load === latestLoad) resultsPanel.textContent = '설문이 마감되어 결과를 볼 수 없습니다.';
+        return;
+      }
       if (!result.ok) throw new Error('rejected');
       await loading.finish();
       if (load === latestLoad) renderResults(result);
@@ -410,5 +445,18 @@
   }).observe(heroCta);
 
   showStep(0);
-  track('view');
+  if (!endpoint) {
+    // 미리보기 모드: 저장 주소가 없으니 묻지 않고 결과 버튼만 보여 준다.
+    $('#results-toggle').hidden = false;
+  } else {
+    surveyIsOpen().then((open) => {
+      if (open === false) {
+        showClosed();
+        return;
+      }
+      // 마감 여부를 모르면 결과 버튼은 숨긴 채 둔다. 설문 저장은 서버가 마감을 거절한다.
+      if (open === true) $('#results-toggle').hidden = false;
+      track('view');
+    });
+  }
 })();
